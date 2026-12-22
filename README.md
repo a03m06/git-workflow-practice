@@ -81,3 +81,71 @@ git log --oneline
 * **Renaming `Readme.md` to `README.md` on Windows**
   * **Issue:** Because Windows is case-insensitive, creating `README.md` when `Readme.md` already existed edited the existing file instead of creating a new one, and standard renames were ignored by Git.
   * **Fix:** Used `git mv Readme.md README.md` followed by `git add README.md` so Git explicitly tracked the capitalization change.
+
+
+
+
+---
+
+## Exercise 2: Triggering & Resolving a Merge Conflict
+
+### What Happened & Why
+A merge conflict occurs when **two different branches modify the exact same line** of a file. Git pauses the merge and asks the developer to manually choose which version to keep.
+
+### Step-by-Step Commands
+1. **Created a branch and updated Line 1 of `app.txt`:**
+   ```bash
+   git checkout -b fix/update-version
+   echo "Version 2.0: Feature Branch Update" > app.txt
+   git add app.txt
+   git commit -m "Update app version on feature branch"
+   ```
+2. **Switched to `main` and updated the exact same line:**
+   ```bash
+   git checkout main
+   echo "Version 2.0: Main Branch Hotfix" > app.txt
+   git add app.txt
+   git commit -m "Update app version on main"
+   ```
+3. **Triggered the conflict:**
+   ```bash
+   git merge fix/update-version
+   ```
+4. **Resolved the conflict in VS Code:**
+   * Removed Git's conflict markers (`<<<<<<< HEAD`, `=======`, `>>>>>>> fix/update-version`) and replaced them with the clean final line (`Version 2.0: Combined Release`).
+5. **Completed the merge and deleted the branch:**
+   ```bash
+   git add app.txt
+   git commit -m "Resolve merge conflict in app.txt"
+   git branch -d fix/update-version
+   git push origin main
+   ```
+
+---
+
+## Exercise 3: Recovering a "Lost" Commit with `git reflog`
+
+### What Happened & Why
+Destructive commands like `git reset --hard` remove commits from `git log`, but Git keeps a local history of every movement of `HEAD` in **`git reflog`**, allowing lost commits to be recovered.
+
+### Step-by-Step Commands
+1. **Created an important commit:**
+   ```bash
+   echo "Critical Feature: Payment Gateway" >> app.txt
+   git add app.txt
+   git commit -m "Add critical payment gateway feature"
+   ```
+2. **Accidentally wiped out the commit:**
+   ```bash
+   git reset --hard HEAD~1
+   ```
+3. **Located the lost commit hash using `git reflog`:**
+   ```bash
+   git reflog
+   ```
+   * Found the commit entry right below the reset (`HEAD@{1}: commit: Add critical payment gateway feature`) and copied its 7-character commit hash.
+4. **Restored the commit and pushed to GitHub:**
+   ```bash
+   git reset --hard <commit-hash>
+   git push origin main
+   ```
